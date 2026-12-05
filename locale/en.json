@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Nixie clock",
+    "description": "Adds a beijing_time tool and renders its result as a Nixie-tube clock.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
+  <defs>
+    <radialGradient id="nixie-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff8f2e" stop-opacity="0.55"/>
+      <stop offset="60%" stop-color="#ff6a00" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#ff6a00" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="18" cy="18" r="14" fill="url(#nixie-glow)"/>
+  <rect x="10.5" y="2.5" width="15" height="31" rx="7.5" fill="#160d08" stroke="#ff9a48" stroke-opacity="0.55" stroke-width="1.1"/>
+  <path d="M13.7 6.4 C12.9 8 12.6 10 12.6 12 L12.6 24" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.2" stroke-linecap="round"/>
+  <circle cx="18" cy="12.6" r="3.7" fill="none" stroke="#ffb264" stroke-width="1.7"/>
+  <circle cx="18" cy="21.1" r="4.1" fill="none" stroke="#ffb264" stroke-width="1.7"/>
+  <circle cx="18" cy="12.6" r="3.7" fill="none" stroke="#ffd9a8" stroke-opacity="0.55" stroke-width="3.4"/>
+  <circle cx="18" cy="21.1" r="4.1" fill="none" stroke="#ffd9a8" stroke-opacity="0.45" stroke-width="3.4"/>
+  <rect x="13.2" y="32.6" width="9.6" height="2.2" rx="1.1" fill="#3a2416" stroke="#ff9a48" stroke-opacity="0.35"/>
+</svg>

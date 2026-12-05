@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="332" height="124" viewBox="0 0 332 124">
+  <defs>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#20160f"/>
+      <stop offset="100%" stop-color="#0b0705"/>
+    </linearGradient>
+    <linearGradient id="tube" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#241610"/>
+      <stop offset="100%" stop-color="#0d0806"/>
+    </linearGradient>
+    <pattern id="mesh" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 0H4M0 0V4" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="dot" x="-200%" y="-200%" width="500%" height="500%">
+      <feGaussianBlur stdDeviation="2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect x="8" y="8" width="316" height="108" rx="14" fill="url(#card)" stroke="#ff9a48" stroke-opacity="0.22"/>
+
+  <text x="24" y="32" font-family="Consolas, monospace" font-size="9" letter-spacing="2.2" fill="#ffbe8c" fill-opacity="0.55">BEIJING TIME</text>
+  <rect x="102" y="21" width="46" height="16" rx="8" fill="none" stroke="#ff9a48" stroke-opacity="0.3"/>
+  <text x="125" y="32.5" text-anchor="middle" font-family="Consolas, monospace" font-size="8" fill="#ffbe8c" fill-opacity="0.6">UTC+8</text>
+
+  <g font-family="'Bodoni MT', Didot, Georgia, serif" font-size="26" font-weight="600" text-anchor="middle" fill="#ffb264">
+    <g>
+      <rect x="24" y="42" width="32" height="50" rx="9" fill="url(#tube)" stroke="#ff9e46" stroke-opacity="0.32"/>
+      <rect x="24" y="42" width="32" height="50" rx="9" fill="url(#mesh)"/>
+      <text x="40" y="78" filter="url(#glow)">2</text>
+    </g>
+    <g>
+      <rect x="60" y="42" width="32" height="50" rx="9" fill="url(#tube)" stroke="#ff9e46" stroke-opacity="0.32"/>
+      <rect x="60" y="42" width="32" height="50" rx="9" fill="url(#mesh)"/>
+      <text x="76" y="78" filter="url(#glow)">0</text>
+    </g>
+    <g fill="#ffa94d">
+      <circle cx="102" cy="62" r="1.8" filter="url(#dot)"/>
+      <circle cx="102" cy="74" r="1.8" filter="url(#dot)"/>
+    </g>
+    <g>
+      <rect x="110" y="42" width="32" height="50" rx="9" fill="url(#tube)" stroke="#ff9e46" stroke-opacity="0.32"/>
+      <rect x="110" y="42" width="32" height="50" rx="9" fill="url(#mesh)"/>
+      <text x="126" y="78" filter="url(#glow)">2</text>
+    </g>
+    <g>
+      <rect x="146" y="42" width="32" height="50" rx="9" fill="url(#tube)" stroke="#ff9e46" stroke-opacity="0.32"/>
+      <rect x="146" y="42" width="32" height="50" rx="9" fill="url(#mesh)"/>
+      <text x="162" y="78" filter="url(#glow)">6</text>
+    </g>
+    <g fill="#ffa94d">
+      <circle cx="188" cy="62" r="1.8" filter="url(#dot)"/>
+      <circle cx="188" cy="74" r="1.8" filter="url(#dot)"/>
+    </g>
+    <g>
+      <rect x="196" y="42" width="32" height="50" rx="9" fill="url(#tube)" stroke="#ff9e46" stroke-opacity="0.32"/>
+      <rect x="196" y="42" width="32" height="50" rx="9" fill="url(#mesh)"/>
+      <text x="212" y="78" filter="url(#glow)">0</text>
+    </g>
+    <g>
+      <rect x="232" y="42" width="32" height="50" rx="9" fill="url(#tube)" stroke="#ff9e46" stroke-opacity="0.32"/>
+      <rect x="232" y="42" width="32" height="50" rx="9" fill="url(#mesh)"/>
+      <text x="248" y="78" filter="url(#glow)">4</text>
+    </g>
+  </g>
+
+  <text x="24" y="106" font-family="Consolas, monospace" font-size="9.5" letter-spacing="0.8" fill="#ffbe8c" fill-opacity="0.45">2026-12-03 · 星期四</text>
+</svg>
