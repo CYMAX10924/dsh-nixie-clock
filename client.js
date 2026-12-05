@@ -387,6 +387,9 @@ window.__ModuleLoader__.load({
     }
 
     const DOCK_POS_KEY = 'nixie-clock:dock-pos';
+    const MIN_SCALE = 0.55;
+    const MAX_SCALE = 2.4;
+    const HANDLE_LANE = 40;
 
     /**
      * Saved free position of the dock clock, if any.
@@ -402,7 +405,10 @@ window.__ModuleLoader__.load({
         const maxX = Math.max(4, window.innerWidth - 60);
         const maxY = Math.max(4, window.innerHeight - 40);
         if (parsed.x < 0 || parsed.y < 0 || parsed.x > maxX || parsed.y > maxY) return null;
-        return { x: parsed.x, y: parsed.y };
+        const scale = typeof parsed.s === 'number' && Number.isFinite(parsed.s)
+          ? clampNum(parsed.s, MIN_SCALE, MAX_SCALE)
+          : 1;
+        return { x: parsed.x, y: parsed.y, s: scale };
       } catch (error) {
         return null;
       }
@@ -482,12 +488,64 @@ window.__ModuleLoader__.load({
       const startY = event.clientY;
       const baseLeft = rect.left;
       const baseTop = rect.top;
+      const scale = dockStore.pos ? dockStore.pos.s : 1;
       const move = (moveEvent) => {
         const maxX = Math.max(4, window.innerWidth - width - 4);
         const maxY = Math.max(4, window.innerHeight - height - 4);
         dockStore.apply({
           x: clampNum(baseLeft + (moveEvent.clientX - startX), 4, maxX),
           y: clampNum(baseTop + (moveEvent.clientY - startY), 4, maxY),
+          s: scale,
+        });
+      };
+      const stop = () => {
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', stop);
+        window.removeEventListener('pointercancel', stop);
+        dockStore.commit();
+      };
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', stop);
+      window.addEventListener('pointercancel', stop);
+    }
+
+    /**
+     * Resize the floating clock from an edge or corner, keeping the opposite
+     * edge anchored so the gesture feels like resizing a window.
+     * @param event - pointerdown event on the handle.
+     * @param dir - handle direction: one of n, s, e, w, ne, nw, se, sw.
+     * @param rect - element rect when the resize started.
+     * @param start - starting position and scale.
+     */
+    function resizeWithWindow(event, dir, rect, start) {
+      const startX = event.clientX;
+      const startY = event.clientY;
+      const move = (moveEvent) => {
+        const dx = moveEvent.clientX - startX;
+        const dy = moveEvent.clientY - startY;
+        let kw = 1;
+        let kh = 1;
+        if (dir.indexOf('e') >= 0) kw = (rect.width + dx) / Math.max(1, rect.width);
+        else if (dir.indexOf('w') >= 0) kw = (rect.width - dx) / Math.max(1, rect.width);
+        if (dir.indexOf('s') >= 0) kh = (rect.height + dy) / Math.max(1, rect.height);
+        else if (dir.indexOf('n') >= 0) kh = (rect.height - dy) / Math.max(1, rect.height);
+        const k = dir.length === 1
+          ? (kw !== 1 ? kw : kh)
+          : (Math.abs(kw - 1) >= Math.abs(kh - 1) ? kw : kh);
+        const nextScale = clampNum(start.s * k, MIN_SCALE, MAX_SCALE);
+        const ratio = nextScale / start.s;
+        const visualW = rect.width * ratio;
+        const visualH = rect.height * ratio;
+        let x = start.x;
+        let y = start.y;
+        if (dir.indexOf('w') >= 0) x = start.x + rect.width - visualW;
+        if (dir.indexOf('n') >= 0) y = start.y + rect.height - visualH;
+        const maxX = Math.max(4, window.innerWidth - visualW - 4);
+        const maxY = Math.max(4, window.innerHeight - visualH - 4);
+        dockStore.apply({
+          x: clampNum(x, 4, maxX),
+          y: clampNum(y, 4, maxY),
+          s: nextScale,
         });
       };
       const stop = () => {
@@ -626,9 +684,21 @@ window.__ModuleLoader__.load({
       );
     }
 
+    const RESIZE_HANDLES = [
+      { dir: 'n', style: { top: -3, left: 12, right: 12, height: 6, cursor: 'ns-resize' } },
+      { dir: 's', style: { bottom: -3, left: 12, right: 12, height: 6, cursor: 'ns-resize' } },
+      { dir: 'e', style: { right: -3, top: 10, bottom: 10, width: 6, cursor: 'ew-resize' } },
+      { dir: 'w', style: { left: -3, top: 10, bottom: 10, width: 6, cursor: 'ew-resize' } },
+      { dir: 'ne', style: { top: -4, right: -4, width: 12, height: 12, cursor: 'nesw-resize' } },
+      { dir: 'nw', style: { top: -4, left: -4, width: 12, height: 12, cursor: 'nwse-resize' } },
+      { dir: 'se', style: { bottom: -4, right: -4, width: 14, height: 14, cursor: 'nwse-resize' } },
+      { dir: 'sw', style: { bottom: -4, left: -4, width: 12, height: 12, cursor: 'nesw-resize' } },
+    ];
+
     /**
      * Floating variant rendered in `shell.overlay`, outside every scroll
-     * container, so it can sit anywhere on the frame.
+     * container, so it can sit anywhere on the frame and be resized from its
+     * edges like a small window.
      * @returns the floating clock, or null while it sits in the dock.
      */
     function FloatingClock() {
@@ -636,10 +706,32 @@ window.__ModuleLoader__.load({
       const live = clockOf(now);
       const pos = useDockPos();
       const [dragging, setDragging] = React.useState(false);
+      const [resizing, setResizing] = React.useState(false);
       const [hovered, setHovered] = React.useState(false);
+      const [base, setBase] = React.useState({ w: 0, h: 0 });
       const box = React.useRef(null);
+      const face = React.useRef(null);
+
+      React.useEffect(() => {
+        const node = face.current;
+        if (!node) return undefined;
+        const measure = () => {
+          const next = { w: node.offsetWidth, h: node.offsetHeight };
+          setBase((prev) => (prev.w === next.w && prev.h === next.h ? prev : next));
+        };
+        measure();
+        if (typeof window.ResizeObserver !== 'function') return undefined;
+        const observer = new window.ResizeObserver(measure);
+        observer.observe(node);
+        return () => observer.disconnect();
+      }, [pos ? 1 : 0]);
 
       if (!pos) return null;
+
+      const lane = hovered || resizing ? HANDLE_LANE : 0;
+      const width = base.w ? (base.w + lane) * pos.s : undefined;
+      const height = base.h ? base.h * pos.s : undefined;
+      const edgeShown = hovered || resizing;
 
       const startDrag = (event) => {
         if (event.button !== undefined && event.button !== 0) return;
@@ -651,6 +743,22 @@ window.__ModuleLoader__.load({
         window.addEventListener('pointerup', () => setDragging(false), { once: true });
       };
 
+      const startResize = (dir) => (event) => {
+        if (event.button !== undefined && event.button !== 0) return;
+        event.stopPropagation();
+        event.preventDefault();
+        const node = box.current;
+        if (!node) return;
+        setResizing(true);
+        setHovered(true);
+        resizeWithWindow(event, dir, node.getBoundingClientRect(), {
+          x: pos.x,
+          y: pos.y,
+          s: pos.s,
+        });
+        window.addEventListener('pointerup', () => setResizing(false), { once: true });
+      };
+
       return h(
         'div',
         {
@@ -659,17 +767,17 @@ window.__ModuleLoader__.load({
             position: 'fixed',
             left: pos.x,
             top: pos.y,
+            width,
+            height,
             zIndex: 60,
             pointerEvents: 'auto',
-            display: 'flex',
-            alignItems: 'stretch',
             cursor: dragging ? 'grabbing' : 'grab',
             touchAction: 'none',
             userSelect: 'none',
           },
           role: 'group',
-          'aria-label': '北京时间时钟，按住可拖动',
-          title: '拖动可移动，双击或点「复位」回到输入框下方',
+          'aria-label': '北京时间时钟，按住可拖动，拖动边缘可缩放',
+          title: '拖动移动，拖边缘缩放，双击或点「复位」回到输入框下方',
           onPointerDown: startDrag,
           onPointerEnter: () => setHovered(true),
           onPointerLeave: () => setHovered(false),
@@ -681,24 +789,52 @@ window.__ModuleLoader__.load({
           h(
             'div',
             {
-              key: 'pill',
+              key: 'scaled',
               style: {
                 display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                padding: '4px 8px',
-                borderRadius: hovered ? '10px 0 0 10px' : 10,
-                background: 'rgba(10,6,4,0.92)',
-                border: '1px solid rgba(255,130,50,0.3)',
-                borderRightColor: hovered ? 'transparent' : 'rgba(255,130,50,0.3)',
-                boxShadow: '0 4px 18px rgba(0,0,0,0.5)',
-                transition: 'border-radius 200ms ease, border-right-color 200ms ease',
+                alignItems: 'stretch',
+                transform: 'scale(' + pos.s + ')',
+                transformOrigin: 'top left',
               },
             },
-            [clockFace(live)],
+            [
+              h(
+                'div',
+                {
+                  key: 'pill',
+                  ref: face,
+                  style: {
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    padding: '4px 8px',
+                    borderRadius: hovered ? '10px 0 0 10px' : 10,
+                    background: 'rgba(10,6,4,0.92)',
+                    border: '1px solid rgba(255,130,50,0.3)',
+                    borderRightColor: hovered ? 'transparent' : 'rgba(255,130,50,0.3)',
+                    boxShadow: '0 4px 18px rgba(0,0,0,0.5)',
+                    transition: 'border-radius 200ms ease, border-right-color 200ms ease',
+                  },
+                },
+                [clockFace(live)],
+              ),
+              resetLane(hovered),
+            ],
           ),
-          resetLane(hovered),
-        ],
+        ].concat(RESIZE_HANDLES.map((handle) => h('div', {
+          key: 'resize-' + handle.dir,
+          onPointerDown: startResize(handle.dir),
+          style: Object.assign({
+            position: 'absolute',
+            zIndex: 2,
+            touchAction: 'none',
+            opacity: edgeShown ? 1 : 0,
+            transition: 'opacity 160ms ease',
+            background: handle.dir === 'se'
+              ? 'linear-gradient(135deg, transparent 44%, rgba(255,180,124,0.6) 47%, rgba(255,180,124,0.6) 53%, transparent 56%)'
+              : 'transparent',
+          }, handle.style),
+        }))),
       );
     }
 
