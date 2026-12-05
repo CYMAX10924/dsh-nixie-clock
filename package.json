@@ -1,5 +1,5 @@
-{
-  "name": "dsh-nixie-clock",
+﻿{
+  "name": "@local/nixie-clock",
   "version": "1.0.0",
   "description": "给 DeepSeek Harness 加一个 beijing_time 工具，并把结果渲染成辉光管时钟。",
   "type": "module",
