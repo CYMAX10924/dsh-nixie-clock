@@ -1,3 +1,3 @@
 - insert:
     - id: nixie-clock
-      name: '@local/nixie-clock'
+      name: 'dsh-nixie-clock'

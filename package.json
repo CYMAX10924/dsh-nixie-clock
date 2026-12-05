@@ -1,9 +1,25 @@
 {
-  "name": "@local/nixie-clock",
+  "name": "dsh-nixie-clock",
   "version": "1.0.0",
-  "private": true,
-  "description": "Adds a beijing_time tool and renders its result as a Nixie-tube clock.",
+  "description": "给 DeepSeek Harness 加一个 beijing_time 工具，并把结果渲染成辉光管时钟。",
   "type": "module",
+  "license": "MIT",
+  "author": "CYMAX10924 <1092412024@qq.com>",
+  "homepage": "https://github.com/CYMAX10924/dsh-nixie-clock#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CYMAX10924/dsh-nixie-clock.git"
+  },
+  "bugs": {
+    "url": "https://github.com/CYMAX10924/dsh-nixie-clock/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "nixie",
+    "clock",
+    "beijing-time"
+  ],
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -16,7 +32,9 @@
     "cordis.patch.yml",
     "locale/*.json",
     "docs",
-    "icon.svg"
+    "icon.svg",
+    "LICENSE",
+    "README.md"
   ],
   "dsh": {
     "bundle": { "patch": "./cordis.patch.yml" },

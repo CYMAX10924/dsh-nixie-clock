@@ -12,22 +12,22 @@
 
 ## 安装
 
-### 本地目录
-
-把本目录放进任意位置，然后在 DSH 里安装它：
+一行安装（发布到 npm 之后）：
 
 ```bash
-dsh plugin install <本目录>
+dsh plugin install dsh-nixie-clock
 ```
 
-或者在 GUI 的「插件 → 添加插件」里选择这个目录。安装后重启 DSH 生效；Web 端代码改动后需要刷新页面（`Ctrl+R`）。
+也可以在 GUI 的「插件 → 添加插件」里直接填 `dsh-nixie-clock`。
 
-### 从 GitHub 安装
+从源码安装：
 
 ```bash
-git clone https://github.com/<你的账号>/<仓库名>.git
-dsh plugin install ./<仓库名>
+git clone https://github.com/CYMAX10924/dsh-nixie-clock.git
+dsh plugin install ./dsh-nixie-clock
 ```
+
+安装后重启 DSH 生效；Web 端代码改动后需要刷新页面（`Ctrl+R`）。
 
 ## 结构
 
@@ -47,4 +47,4 @@ dsh plugin install ./<仓库名>
 
 ## 许可证
 
-尚未选择。公开发布前建议补一个 `LICENSE`（例如 MIT）。
+MIT © CYMAX10924
