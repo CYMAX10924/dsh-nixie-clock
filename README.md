@@ -8,9 +8,9 @@
 
 ![常驻时钟](docs/screenshot-dock.png)
 
-在真实对话里跑起来的样子（截图，工具行展开后就是这块时钟）：
+在真实对话里跑起来的样子（动图，工具行展开后就是这块时钟）：
 
-![对话里的时钟](docs/screenshot-demo.png)
+![对话里的时钟](docs/demo.gif)
 
 ## 功能
 
